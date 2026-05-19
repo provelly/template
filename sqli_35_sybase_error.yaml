@@ -1,0 +1,38 @@
+id: sqli-sybase-error
+
+info:
+  name: 'Sybase / SAP ASE Error-Based SQL Injection'
+  severity: 'critical'
+  description: |
+    Sybase 및 SAP Adaptive Server Enterprise(ASE) 에러 메시지 노출 탐지.
+    금융·ERP 시스템에서 자주 사용되는 DB.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "'"
+  - "' OR 1=1--"
+  - "1 AND 1=1"
+  - "1 UNION SELECT NULL--"
+  - "'; WAITFOR DELAY '0:0:5'--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'sybase'
+      - 'adaptive server'
+      - 'jconnect'
+      - 'com.sybase.'
+      - 'net.sourceforge.jtds'
+
+  - type: regex
+    regex:
+      - 'Sybase.*[Ee]rror'
+      - 'ASE.*[Ee]rror'
+
+  - type: time
+    delay: 5

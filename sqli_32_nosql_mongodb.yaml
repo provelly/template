@@ -1,0 +1,44 @@
+id: sqli-nosql-mongodb
+
+info:
+  name: 'NoSQL Injection — MongoDB Operator Injection'
+  severity: 'high'
+  description: |
+    MongoDB $gt/$ne/$regex 등 연산자를 이용한 NoSQL 인젝션 탐지.
+    JSON 바디 또는 쿼리 파라미터에 연산자를 삽입해 인증 우회·데이터 추출 가능.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field']
+
+payloads:
+  - '{"$gt": ""}'
+  - '{"$ne": null}'
+  - '{"$ne": ""}'
+  - '{"$exists": true}'
+  - '{"$regex": ".*"}'
+  - '[$ne]=invalid'          # query string 스타일
+  - '[$gt]='
+  - '[$regex]=.*'
+  - '[$exists]=true'
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - '"_id":'
+      - '"username":'
+      - '"email":'
+      - 'mongodb'
+      - 'mongoexception'
+      - 'bson'
+
+  - type: status
+    status:
+      - 200
+
+  - type: regex
+    regex:
+      - '\[\{.*"_id".*\}\]'
+      - '"password"\s*:'

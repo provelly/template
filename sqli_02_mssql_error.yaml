@@ -1,0 +1,38 @@
+id: sqli-mssql-error
+
+info:
+  name: 'MSSQL Error-Based SQL Injection'
+  severity: 'critical'
+  description: |
+    Microsoft SQL Server 에러 메시지가 응답에 노출될 때 탐지.
+    Unclosed quotation, Incorrect syntax 등 MSSQL 특유 에러 확인.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "'"
+  - "'--"
+  - "'; --"
+  - "' OR 1=1--"
+  - "1; SELECT @@version--"
+  - "1' AND 1=CONVERT(int,@@version)--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'microsoft ole db provider for sql server'
+      - 'unclosed quotation mark after the character string'
+      - 'incorrect syntax near'
+      - 'odbc sql server driver'
+      - 'sqlexception'
+      - 'system.data.sqlclient'
+
+  - type: regex
+    regex:
+      - 'Msg \d+, Level \d+, State \d+'
+      - 'Server: Msg \d+'
+      - '\[SQL Server\]'

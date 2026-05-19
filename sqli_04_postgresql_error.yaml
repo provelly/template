@@ -1,0 +1,38 @@
+id: sqli-postgresql-error
+
+info:
+  name: 'PostgreSQL Error-Based SQL Injection'
+  severity: 'critical'
+  description: |
+    PostgreSQL 에러 메시지가 응답에 노출될 때 탐지.
+    pg_query, PSQLException 등 PostgreSQL 특유 패턴 확인.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "'"
+  - "' OR 1=1--"
+  - "1 AND 1=CAST((SELECT version()) AS int)--"
+  - "'; SELECT pg_sleep(0)--"
+  - "' ORDER BY 1--"
+  - "' ORDER BY 999--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'warning: pg_'
+      - 'psqlexception'
+      - 'valid postgresql result'
+      - 'npgsql.'
+      - 'pg_query()'
+      - 'unterminated quoted string'
+
+  - type: regex
+    regex:
+      - 'ERROR:.*syntax error at or near'
+      - 'ERROR:.*invalid input syntax'
+      - 'PostgreSQL.*ERROR'

@@ -1,0 +1,44 @@
+id: sqli-generic-error
+
+info:
+  name: 'Generic SQL Injection Error Detection'
+  severity: 'high'
+  description: |
+    DB 종류에 무관하게 공통적인 SQL 에러 패턴을 탐지.
+    초기 스캔 및 DB 미상 타깃에 적합.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie', 'header']
+
+payloads:
+  - "'"
+  - "''"
+  - "\")"
+  - "1'"
+  - "' OR 1=1--"
+  - "' AND '1'='2"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'sql syntax'
+      - 'syntax error'
+      - 'sql error'
+      - 'database error'
+      - 'unclosed quotation'
+      - 'unterminated string'
+      - 'invalid query'
+      - 'unexpected end of sql'
+
+  - type: regex
+    regex:
+      - '[Ss][Qq][Ll].*[Ee]rror'
+      - '[Ss]yntax [Ee]rror.*[Qq]uery'
+      - '[Dd]atabase.*[Ee]rror'
+
+  - type: status
+    status:
+      - 500

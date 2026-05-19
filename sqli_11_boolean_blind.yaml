@@ -1,0 +1,41 @@
+id: sqli-boolean-blind
+
+info:
+  name: 'Boolean-Based Blind SQL Injection'
+  severity: 'high'
+  description: |
+    True/False 조건 페이로드에 대한 응답 차이(내용·길이)로 블라인드 SQLi 탐지.
+    에러도 시간 지연도 없이 응답 본문 변화로만 확인.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field']
+
+# True 페이로드: 정상 결과 반환
+# False 페이로드: 빈 결과 반환 — 두 쌍의 응답 길이가 다르면 취약
+payloads:
+  - "' AND 1=1--"           # True
+  - "' AND 1=2--"           # False
+  - "1 AND 1=1--"
+  - "1 AND 1=2--"
+  - "' AND 'a'='a"          # True
+  - "' AND 'a'='b"          # False
+  - "1 AND 2>1"
+  - "1 AND 2<1"
+
+matchers-condition: or
+
+matchers:
+  # True 조건에서만 특정 단어가 나타나거나
+  # False 조건에서 에러/빈 응답이 발생하면 탐지
+  - type: word
+    words:
+      - 'sql syntax'
+      - 'syntax error'
+      - 'you have an error'
+      - 'ora-'
+
+  - type: status
+    status:
+      - 500
+      - 404

@@ -1,0 +1,38 @@
+id: sqli-db2-error
+
+info:
+  name: 'IBM DB2 Error-Based SQL Injection'
+  severity: 'critical'
+  description: |
+    IBM DB2 데이터베이스의 에러 메시지 노출 탐지.
+    금융·공공 엔터프라이즈 시스템에서 주로 사용.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "'"
+  - "' OR 1=1--"
+  - "1 UNION SELECT NULL FROM SYSIBM.SYSDUMMY1--"
+  - "1 UNION SELECT NULL,NULL FROM SYSIBM.SYSDUMMY1--"
+  - "1 AND 1=1"
+  - "1 AND 1=2"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'db2 sql error'
+      - 'sqlcode'
+      - 'sqlstate'
+      - 'com.ibm.db2'
+      - 'cli driver'
+      - 'db2 universal database'
+
+  - type: regex
+    regex:
+      - '\[IBM\]\[CLI Driver\]'
+      - '\[DB2/.*\]'
+      - 'SQLCODE=-\d+'

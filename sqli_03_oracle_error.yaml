@@ -1,0 +1,39 @@
+id: sqli-oracle-error
+
+info:
+  name: 'Oracle Error-Based SQL Injection'
+  severity: 'critical'
+  description: |
+    Oracle DB의 ORA-XXXXX 에러 코드가 응답에 노출될 때 탐지.
+    금융·공공 시스템에서 자주 사용되는 DB.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "'"
+  - "' OR 1=1--"
+  - "' OR '1'='1"
+  - "1 AND 1=UTL_INADDR.GET_HOST_ADDRESS('x')"
+  - "1' ORDER BY 1--"
+  - "1' ORDER BY 999--"
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'quoted string not properly terminated'
+      - 'ora-01756'
+      - 'ora-00933'
+      - 'ora-00907'
+      - 'ora-01789'
+      - 'oracleexception'
+      - 'oracle.*driver'
+
+  - type: regex
+    regex:
+      - 'ORA-\d{5}:'
+      - 'oracle.*jdbc'
+      - '\[Oracle\]'

